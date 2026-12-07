@@ -1,0 +1,72 @@
+
+#!/bin/bash
+
+# ==========================================
+# MIST TMUX — PENTEST WORKSPACE
+# Kitty Remote Control
+# ==========================================
+
+SOCKET="unix:/tmp/kitty-mist"
+
+kitty_cmd() {
+    kitty @ --to "$SOCKET" "$@"
+}
+
+create_tab() {
+    kitty_cmd launch --type=tab --tab-title "$1"
+}
+
+list_tabs() {
+    kitty_cmd ls
+}
+
+rename_tab() {
+    read -rp "Novo nome: " name
+    kitty_cmd set-tab-title --match state:focused "$name"
+}
+
+close_tab() {
+    kitty_cmd close-tab --match state:focused
+}
+
+create_workspace() {
+    create_tab "Recon"
+    create_tab "Web"
+    create_tab "Exploit"
+    create_tab "PrivEsc"
+    create_tab "Notes"
+}
+
+menu() {
+    while true; do
+        clear
+        echo "================================"
+        echo "          MIST TMUX"
+        echo "      PENTEST WORKSPACE"
+        echo "================================"
+        echo
+        echo "1) Criar aba"
+        echo "2) Renomear aba atual"
+        echo "3) Listar abas"
+        echo "4) Fechar aba atual"
+        echo "5) Criar workspace Pentest"
+        echo "0) Sair"
+        echo
+        read -rp "mist-tmux > " option
+
+        case "$option" in
+            1)
+                read -rp "Nome da aba: " name
+                create_tab "$name"
+                ;;
+            2) rename_tab ;;
+            3) list_tabs; read -rp "Enter..." ;;
+            4) close_tab ;;
+            5) create_workspace ;;
+            0) exit 0 ;;
+            *) echo "Opção inválida"; sleep 1 ;;
+        esac
+    done
+}
+
+menu
